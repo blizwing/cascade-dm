@@ -12,10 +12,11 @@
 - **Checks what it downloads** - every finished file gets the Windows "downloaded from the internet" mark and is handed to Windows Defender (or your antivirus). It also looks for disguised programs (a `.exe` named `.pdf`), dangerous file types, risky archives and unsigned installers. Anything serious is **quarantined** instead of landing in your folders, and you decide whether to release or delete it. It is a safety net, not a replacement for your antivirus: it can miss threats or flag harmless files.
 - **Built-in browser with tabs** - open sites that create download links on the fly; downloads you click are captured with your login and referrer, so they stay segmented and resumable.
 - **Made for scripts and agents** - the `cdm` command-line tool prints plain text or `--json`, uses clear exit codes, and can ask you to approve a download before it starts. Agents are kept away from private network addresses and your own folders by default.
+- **Share with another PC on your network** - send files or folders to another computer on the same Wi-Fi or wired network with the `cdm` tool. No cloud and no account. The connection is encrypted, each PC is recognised by a fingerprint, and nothing is released until the sending side has checked who is receiving. See [Share files with another PC](#share-files-with-another-pc-on-your-network). In this version it is a command-line feature.
 - **Tidy by default** - files sort into `Downloads\CDM\<category>`, with the file name the server provides. Optional checksum verification (SHA-256, MD5, SHA-1).
 - **Quiet in the background** - tray icon, start with Windows, clipboard link detection and notifications, all optional.
 - **Safe updates** - update from a file inside the app, with a backup first and one-click rollback. Installing an older version is blocked; rollback is the way back.
-- **Private by design** - no account, no ads, no telemetry, and nothing is sent to Blueflame. It connects only to the sites you download from or open in its browser. If you turn on encrypted DNS (optional), website name lookups go to the resolver you choose, for example Cloudflare or Google.
+- **Private by design** - no account, no ads, no telemetry, and nothing is sent to Blueflame. It connects only to the sites you download from or open in its browser. If you turn on encrypted DNS (optional), website name lookups go to the resolver you choose, for example Cloudflare or Google. Sharing with another PC is off until you start it, stays on your local network, and never goes through a server of ours.
 
 ## Requirements
 
@@ -46,7 +47,21 @@ Cascade DM includes an extension for Chrome, Edge, Brave and Firefox (or Floorp)
 
 The extension passes the address, cookies and referrer of a download you start to Cascade DM on the same PC and nowhere else.
 
-## Command line
+## How to use
+
+### Download something
+
+1. Start `cascade-dm.exe`.
+2. Add a link: one address, several, or a pasted list. You can also drop links or a text file onto the window, or turn on clipboard detection in Settings.
+3. Files go to `Downloads\CDM\<category>` (for example Documents or Archives). Use the row actions to pause, resume, cancel or retry, to open the file or its folder, and to **Remove from list** (the file stays) or **Delete file from disk** (it is removed, after a confirmation).
+4. For sites that create the download link when you click, use the built-in browser tab, or the browser extension (see below).
+5. Settings has connections per file, speed limits, proxy, folders and categories, the security scan options and encrypted DNS.
+
+Every finished download is checked as described above. A file that is quarantined stays out of your folders until you release or delete it.
+
+### Command line
+
+The `cdm` tool is installed next to the app. It prints plain text, or machine-readable output with `--json`, and uses fixed exit codes so a script can react to the result.
 
 ```powershell
 cdm get https://example.com/file.zip          # download, then scan the result
@@ -56,7 +71,60 @@ cdm list --state quarantined
 cdm --help
 ```
 
-A few exit codes: `0` success, `3` network error, `4` blocked by the safety policy, `6` approval rejected, `7` approval timed out, `12` quarantined by the security scan.
+Exit codes: `0` success, `2` wrong arguments, `3` network error, `4` blocked by the safety policy, `5` refused (for example a protected setting, or a device that is not verified), `6` approval rejected or the other device declined, `7` approval timed out, `8` the destination file already exists, `9` checksum mismatch, `10` not enough disk space or file too large, `11` not found, `12` quarantined by the security scan, `130` cancelled.
+
+### Share files with another PC on your network
+
+Send files or folders to another computer on the same Wi-Fi or wired network. Nothing goes through the internet or a server of ours. In this version sharing is a command-line feature; the app window has no sharing screens yet.
+
+**You need**
+
+- Cascade DM (the `cdm` tool) on both PCs.
+- Both PCs on the **same local network**. A guest network, a VPN, or two different routers will not work, and the receiving PC refuses the files if it sees the sender at a different address than the one it was given.
+- When Windows Firewall asks the first time, choose **Allow** for private networks.
+
+**The quick way: a link**
+
+1. On the sending PC, share a file or folder from your download folder:
+   `cdm share "%USERPROFILE%\Downloads\CDM\photos" --once`
+   It prints a link starting with `cdm://share?` and waits.
+2. On the receiving PC, paste the link:
+   `cdm receive "cdm://share?..."`
+3. The files arrive in `Downloads\CDM\Received\<sender name>\` and are checked like any other download.
+
+`--once` closes the share when everything has been delivered. `--ttl 10m` limits how long it stays open. `--hash` lets the receiving PC verify every file before it keeps it.
+
+**Send to a PC by name**
+
+1. On the receiving PC: `cdm listen`. This is "receive mode": it switches itself off after 10 minutes. Add `--visibility everyone` so a PC you have not trusted can ask to send; you approve each request.
+2. On the sending PC: `cdm devices` lists the PCs in receive mode, then
+   `cdm send "%USERPROFILE%\Downloads\CDM\photos\holiday.jpg" --to "<name>"`
+3. The receiving PC shows who wants to send what, with a six-digit pairing code. Accept or decline.
+4. The sending PC then shows **its own** pairing code. Compare it with the code on the receiving PC's screen: they must be identical, otherwise answer no. Choose *always* to remember that PC so it is not asked again.
+5. The files arrive in `Downloads\CDM\Received\<sender name>\`.
+
+**Scripts and agents**
+
+- `cdm send` never releases files to a PC it has not verified. Without a terminal it exits with code `5` and sends nothing.
+- To verify once: read the pairing code from the **receiving PC's own screen** and pass it with `--confirm-code`, or remember the PC with `cdm trust pair <fingerprint>` (the fingerprint is printed by that PC's `cdm listen`).
+- On the receiving PC, `cdm trust add <fingerprint> --auto-accept` lets a PC you trust send without a prompt while receive mode is on. `cdm trust list` shows both lists; `cdm trust remove` and `cdm trust unpair` undo them.
+
+**How it stays safe**
+
+- The connection is encrypted. Each PC has its own certificate, and the other side only talks to a PC that presents exactly the fingerprint it expects. There are no passwords and no certificate authority.
+- The link that fetches the files is not handed to a PC until the sending side has verified it. A PC that only claims a name gets nothing.
+- By default `cdm share` and `cdm send` only accept files inside your download folder, the same folder rule that protects against scripts.
+- Received files are never overwritten, their names are checked, and they go through the same security scan as other downloads.
+
+**If something does not work**
+
+| Symptom | What to try |
+|---|---|
+| `cdm devices` shows nothing | Wi-Fi often drops discovery packets, and guest networks block them. Run it again, or use the address instead: `cdm send <path> --addr <ip:port> --fp <fingerprint>`, both printed by `cdm listen`. |
+| "refused the link" or "same local network" | Both PCs must be on the same local network and behind the same router. |
+| Nothing connects | Allow Cascade DM through Windows Firewall on private networks; check the network is set to *Private*. |
+| "not verified", exit code 5 | Verify the PC first: confirm the pairing code, or use `cdm trust pair`. |
+| A send that was interrupted starts again from zero | A new share gets a new link. Resuming works when the same link is used again. |
 
 ## Your data
 
@@ -64,7 +132,7 @@ Downloads go to `Downloads\CDM`. The job history and settings live in `%LOCALAPP
 
 ## Status
 
-Version **1.0** is the first stable release. Release notes are on each release page.
+Release notes are on each release page. Sharing with another PC is new and command-line only for now.
 
 ## Use it responsibly
 
