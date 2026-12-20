@@ -10,6 +10,7 @@
 
 - **Fast and resumable** - up to 32 connections per file, pause and resume, a queue with priorities, speed limits and automatic retries.
 - **Checks what it downloads** - every finished file gets the Windows "downloaded from the internet" mark and is handed to Windows Defender (or your antivirus). It also looks for disguised programs (a `.exe` named `.pdf`), dangerous file types, risky archives and unsigned installers. Anything serious is **quarantined** instead of landing in your folders, and you decide whether to release or delete it. It is a safety net, not a replacement for your antivirus: it can miss threats or flag harmless files.
+- **A fast native window** - starts quickly, stays responsive with thousands of downloads, and works from the keyboard (arrow keys in dialogs, shortcuts, screen-reader names).
 - **Built-in browser with tabs** - open sites that create download links on the fly; downloads you click are captured with your login and referrer, so they stay segmented and resumable.
 - **Made for scripts and agents** - the `cdm` command-line tool prints plain text or `--json`, uses clear exit codes, and can ask you to approve a download before it starts. Agents are kept away from private network addresses and your own folders by default.
 - **Share with another PC on your network** - send files or folders to another computer on the same Wi-Fi or wired network, from the **File transfer** button in the app or with the `cdm` tool. No cloud and no account. The connection is encrypted, each PC is recognised by a fingerprint and proves who it is, and nothing is released until the sending side has checked who is receiving. See [Share files with another PC](#share-files-with-another-pc-on-your-network).
@@ -21,7 +22,7 @@
 ## Requirements
 
 - Windows 10 or 11 (64-bit)
-- Microsoft Edge WebView2 Runtime (already present on Windows 11 and most Windows 10 installs). Cascade DM uses the copy already on your PC and does not bundle it. It keeps its own separate browser profile inside its data folder, so it never shares cookies, logins or settings with other apps that also use WebView2.
+- Microsoft Edge WebView2 Runtime, used only by the built-in browser tab (already present on Windows 11 and most Windows 10 installs). The rest of the app is a native Windows window. Cascade DM uses the copy already on your PC and does not bundle it. It keeps its own separate browser profile inside its data folder, so it never shares cookies, logins or settings with other apps that also use WebView2.
 
 ## Install
 
@@ -45,7 +46,7 @@ Cascade DM includes an extension for Chrome, Edge, Brave and Firefox (or Floorp)
 2. Click **Prepare extension files**. Cascade DM writes the extension to a folder under `%LOCALAPPDATA%\CascadeDM\extension`.
 3. In Chrome, Edge or Brave open the extensions page (`chrome://extensions`, `edge://extensions`, `brave://extensions`), switch on the toggle that allows unpacked extensions, click **Load unpacked** and choose that folder. In Firefox or Floorp open `about:debugging#/runtime/this-firefox` and use **Load Temporary Add-on** (Firefox removes temporary add-ons when it closes; Settings explains how to keep it).
 
-The extension passes the address, cookies and referrer of a download you start to Cascade DM on the same PC and nowhere else.
+The extension passes the address, cookies and referrer of a download you start to Cascade DM on the same PC and nowhere else. By default a download from the browser waits in Cascade DM until you press **Start download** (setting: *Ask before starting browser downloads*).
 
 ## How to use
 
@@ -53,7 +54,7 @@ The extension passes the address, cookies and referrer of a download you start t
 
 1. Start `cascade-dm.exe`.
 2. Add a link: one address, several, or a pasted list. You can also drop links or a text file onto the window, or turn on clipboard detection in Settings.
-3. Files go to `Downloads\CDM\<category>` (for example Documents or Archives). Use the row actions to pause, resume, cancel or retry, to open the file or its folder, and to **Remove from list** (the file stays) or **Delete file from disk** (it is removed, after a confirmation).
+3. Files go to `Downloads\CDM\<category>` (for example Documents or Archives). Use the toolbar or right-click menu to pause or resume (one button), cancel or retry, to set a priority, to open the file or its folder, and to **Remove from list** (the file stays) or **Delete file from disk** (it is removed, after a confirmation).
 4. For sites that create the download link when you click, use the built-in browser tab, or the browser extension (see below).
 5. Settings has connections per file, speed limits, proxy, folders and categories, the security scan options and encrypted DNS.
 
@@ -64,7 +65,7 @@ Every finished download is checked as described above. A file that is quarantine
 The `cdm` tool is installed next to the app. It prints plain text, or machine-readable output with `--json`, and uses fixed exit codes so a script can react to the result.
 
 ```powershell
-cdm get https://example.com/file.zip          # download, then scan the result
+cdm --agent "my script" get https://example.com/file.zip   # download, then scan the result (--agent is required from an agent or script while Settings > Agents > "Agents must say who they are" is on)
 cdm get https://example.com/file.zip --json   # machine-readable progress and result
 cdm status <job-id> --wait
 cdm list --state quarantined
@@ -137,6 +138,7 @@ Click **File transfer**, then **Send files**, choose what to share, and click **
 |---|---|
 | The other PC is missing from the list, or `cdm devices` shows nothing | Wi-Fi often drops discovery packets, and guest networks block them. Press **Rescan** or run it again, or use the address instead: `cdm send <path> --addr <ip:port> --fp <fingerprint>`, both printed by `cdm listen`. |
 | The transfer is slower than the network's top speed | Over Wi-Fi both PCs share the router's radio, so real speeds are often a fraction of the advertised link speed. A cable on one or both PCs is much faster. |
+| The other PC never shows up, although Windows Firewall appeared once | If the firewall prompt was closed instead of answered, Windows can add a **Block** rule. Open *Windows Defender Firewall -> Advanced settings -> Inbound rules*, remove the Block rules for Cascade DM and try again. |
 | "refused the link" or "same local network" | Both PCs must be on the same local network and behind the same router. |
 | Nothing connects | Allow Cascade DM through Windows Firewall on private networks; check the network is set to *Private*. |
 | "not verified", exit code 5 | Verify the PC first: confirm the pairing code, or use `cdm trust pair`. |
@@ -148,7 +150,7 @@ Downloads go to `Downloads\CDM`. The job history and settings live in `%LOCALAPP
 
 ## Status
 
-Release notes are on each release page. Sharing with another PC is new in 1.4 (app and command line) and is still being refined; a phone app is planned.
+Release notes are on each release page. Sharing with another PC arrived in 1.4 (app and command line) and is still being refined; a phone app is planned.
 
 ## Use it responsibly
 
