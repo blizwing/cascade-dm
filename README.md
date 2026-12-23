@@ -16,8 +16,8 @@
 - **Share with another PC on your network** - send files or folders to another computer on the same Wi-Fi or wired network, from the **File transfer** button in the app or with the `cdm` tool. No cloud and no account. The connection is encrypted, each PC is recognised by a fingerprint and proves who it is, and nothing is released until the sending side has checked who is receiving. See [Share files with another PC](#share-files-with-another-pc-on-your-network).
 - **Tidy by default** - files sort into `Downloads\CDM\<category>`, with the file name the server provides. Optional checksum verification (SHA-256, MD5, SHA-1).
 - **Quiet in the background** - tray icon, start with Windows, clipboard link detection and notifications, all optional.
-- **Safe updates** - update from a file inside the app, with a backup first and one-click rollback. Installing an older version is blocked; rollback is the way back.
-- **Private by design** - no account, no ads, no telemetry, and nothing is sent to Blueflame. It connects only to the sites you download from or open in its browser. If you turn on encrypted DNS (optional), website name lookups go to the resolver you choose, for example Cloudflare or Google. Sharing with another PC is off until you start it, stays on your local network, and never goes through a server of ours.
+- **Safe updates** - check for updates or update from a file inside the app, with a backup first and one-click rollback. Installing an older version is blocked; rollback is the way back.
+- **Private by design** - no account, no ads, no telemetry, and nothing is sent to Blueflame. It connects only to the sites you download from or open in its browser, and to GitHub when you press *Check for updates*. If you turn on encrypted DNS (optional), website name lookups go to the resolver you choose, for example Cloudflare or Google. Sharing with another PC is off until you start it, stays on your local network, and never goes through a server of ours.
 
 ## Requirements
 
@@ -35,7 +35,8 @@ The first run may show **"Windows protected your PC"** because Cascade DM is not
 
 ## Update and roll back
 
-- **Update:** in the app, go to *Settings -> About -> Update from file...* and pick the newer zip (the `Cascade.DM.<version>.zip` file you downloaded). Your downloads, settings and saved credentials are kept. You can also run `Update Cascade DM.bat` from the install folder.
+- **Check for updates:** *Settings -> About -> Check for updates* finds a newer release, verifies its signature and installs it. It contacts GitHub only when you press it. The browser extension is not updated this way.
+- **Update from a file:** in the app, go to *Settings -> About -> Update from file...* and pick the newer zip (the `Cascade.DM.<version>.zip` file you downloaded). Your downloads, settings and saved credentials are kept. You can also run `Update Cascade DM.bat` from the install folder.
 - **Roll back:** *Settings -> About* lists the backups made before each update. Pick one to go back.
 
 ## Browser extension
@@ -47,6 +48,8 @@ Cascade DM includes an extension for Chrome, Edge, Brave and Firefox (or Floorp)
 3. In Chrome, Edge or Brave open the extensions page (`chrome://extensions`, `edge://extensions`, `brave://extensions`), switch on the toggle that allows unpacked extensions, click **Load unpacked** and choose that folder. In Firefox or Floorp open `about:debugging#/runtime/this-firefox` and use **Load Temporary Add-on** (Firefox removes temporary add-ons when it closes; Settings explains how to keep it).
 
 The extension passes the address, cookies and referrer of a download you start to Cascade DM on the same PC and nowhere else. By default a download from the browser waits in Cascade DM until you press **Start download** (setting: *Ask before starting browser downloads*).
+
+Files a page makes itself (an exported chat, a generated report) cannot be downloaded a second time, so the browser writes them first; the extension then moves each one from your Downloads folder into Cascade DM's folders, where it is scanned and listed. If you picked a different folder in a *Save As* dialog, the file stays there and is only listed. To skip that dialog, turn off *Ask where to save each file* in the browser.
 
 ## How to use
 
