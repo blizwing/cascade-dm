@@ -13,7 +13,7 @@
 - **A fast native window** - starts quickly, stays responsive with thousands of downloads, and works from the keyboard (arrow keys in dialogs, shortcuts, screen-reader names).
 - **A download list you can arrange** - show, hide, resize and reorder columns, and double-click a column divider to size it to fit.
 - **Built-in browser with tabs** - open sites that create download links on the fly; downloads you click are captured with your login and referrer, so they stay segmented and resumable.
-- **Made for scripts and agents** - the `cdm` command-line tool prints plain text or `--json`, uses clear exit codes, and can ask you to approve a download before it starts. Agents are kept away from private network addresses and your own folders by default. A switch in *Settings -> Agent & safety* stops agents sending or receiving files over your network.
+- **Made for scripts and agents** - the `cdm` command-line tool prints plain text or `--json`, uses clear exit codes, and can ask you to approve a download before it starts. Agents are kept away from private network addresses and your own folders by default. A switch in *Settings -> Agents & Safety* stops agents sending or receiving files over your network. To teach your agent to use it, copy the prompt from *Settings -> Agents & Safety* and paste it into the agent.
 - **Share with another PC on your network** - send files or folders to another computer on the same Wi-Fi or wired network, from the **File transfer** button in the app or with the `cdm` tool. No cloud and no account. The connection is encrypted, each PC is recognised by a fingerprint and proves who it is, and nothing is released until the sending side has checked who is receiving. See [Share files with another PC](#share-files-with-another-pc-on-your-network).
 - **Tidy by default** - files sort into `Downloads\CDM\<category>`, with the file name the server provides. Optional checksum verification (SHA-256, MD5, SHA-1).
 - **Quiet in the background** - tray icon, start with Windows, clipboard link detection and notifications, all optional.
@@ -36,7 +36,7 @@ The first run may show **"Windows protected your PC"** because Cascade DM is not
 
 ## Update and roll back
 
-- **Check for updates:** *Settings -> About -> Check for updates* finds a newer release, verifies its signature and installs it. It contacts GitHub only when you press it. The browser extension is not updated this way.
+- **Check for updates:** *Settings -> About -> Check for updates* finds a newer release, verifies its signature and installs it. It contacts GitHub only when you press it. The browser extension picks up the new version by itself, the next time you start a download or open its popup. If it can't, it shows a red **!** and asks you to reload it on the extensions page.
 - **Update from a file:** in the app, go to *Settings -> About -> Update from file...* and pick the newer zip (the `Cascade.DM.<version>.zip` file you downloaded). Your downloads, settings and saved credentials are kept. You can also run `Update Cascade DM.bat` from the install folder.
 - **Roll back:** *Settings -> About* lists the backups made before each update. Pick one to go back.
 
@@ -69,7 +69,7 @@ Every finished download is checked as described above. A file that is quarantine
 The `cdm` tool is installed next to the app. It prints plain text, or machine-readable output with `--json`, and uses fixed exit codes so a script can react to the result.
 
 ```powershell
-cdm --agent "my script" get https://example.com/file.zip   # download, then scan the result (--agent is required from an agent or script while Settings > Agent & safety > "Agents must say who they are" is on)
+cdm --agent "my script" get https://example.com/file.zip   # download, then scan the result (--agent is required from an agent or script while Settings > Agents & Safety > "Agents must say who they are" is on)
 cdm get https://example.com/file.zip --json   # machine-readable progress and result
 cdm status <job-id> --wait
 cdm list --state quarantined
