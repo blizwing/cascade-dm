@@ -9,10 +9,11 @@
 ## Why Cascade DM
 
 - **Fast and resumable** - up to 32 connections per file, pause and resume, a queue with priorities, speed limits and automatic retries.
-- **Checks what it downloads** - every finished file gets the Windows "downloaded from the internet" mark and is handed to Windows Defender (or your antivirus). It also looks for disguised programs (a `.exe` named `.pdf`), dangerous file types, risky archives and unsigned installers. Anything serious is **quarantined** instead of landing in your folders, and you decide whether to release or delete it. It is a safety net, not a replacement for your antivirus: it can miss threats or flag harmless files.
+- **Checks what it downloads** - every finished file gets the Windows "downloaded from the internet" mark and is handed to Windows Defender (or your antivirus). It also looks for disguised programs (a `.exe` named `.pdf`), dangerous file types, risky archives and unsigned installers. Anything serious is **quarantined** instead of landing in your folders, and you decide whether to release or delete it. It is a safety net, not a replacement for your antivirus: it can miss threats or flag harmless files. A web page, such as a login page, is not saved in place of the file you asked for.
 - **A fast native window** - starts quickly, stays responsive with thousands of downloads, and works from the keyboard (arrow keys in dialogs, shortcuts, screen-reader names).
+- **A download list you can arrange** - show, hide, resize and reorder columns, and double-click a column divider to size it to fit.
 - **Built-in browser with tabs** - open sites that create download links on the fly; downloads you click are captured with your login and referrer, so they stay segmented and resumable.
-- **Made for scripts and agents** - the `cdm` command-line tool prints plain text or `--json`, uses clear exit codes, and can ask you to approve a download before it starts. Agents are kept away from private network addresses and your own folders by default.
+- **Made for scripts and agents** - the `cdm` command-line tool prints plain text or `--json`, uses clear exit codes, and can ask you to approve a download before it starts. Agents are kept away from private network addresses and your own folders by default. A switch in *Settings -> Agent & safety* stops agents sending or receiving files over your network.
 - **Share with another PC on your network** - send files or folders to another computer on the same Wi-Fi or wired network, from the **File transfer** button in the app or with the `cdm` tool. No cloud and no account. The connection is encrypted, each PC is recognised by a fingerprint and proves who it is, and nothing is released until the sending side has checked who is receiving. See [Share files with another PC](#share-files-with-another-pc-on-your-network).
 - **Tidy by default** - files sort into `Downloads\CDM\<category>`, with the file name the server provides. Optional checksum verification (SHA-256, MD5, SHA-1).
 - **Quiet in the background** - tray icon, start with Windows, clipboard link detection and notifications, all optional.
@@ -68,7 +69,7 @@ Every finished download is checked as described above. A file that is quarantine
 The `cdm` tool is installed next to the app. It prints plain text, or machine-readable output with `--json`, and uses fixed exit codes so a script can react to the result.
 
 ```powershell
-cdm --agent "my script" get https://example.com/file.zip   # download, then scan the result (--agent is required from an agent or script while Settings > Agents > "Agents must say who they are" is on)
+cdm --agent "my script" get https://example.com/file.zip   # download, then scan the result (--agent is required from an agent or script while Settings > Agent & safety > "Agents must say who they are" is on)
 cdm get https://example.com/file.zip --json   # machine-readable progress and result
 cdm status <job-id> --wait
 cdm list --state quarantined
